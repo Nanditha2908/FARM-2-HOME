@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Farm 2 Home</title>
+<style>
+:root{--bg:#f2f2f2;--card:#fff;--ink:#222;--mut:#666;--line:#ccc;--g:#2e7d32;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#181818;--card:#242424;--ink:#eee;--mut:#aaa;--line:#444;--g:#4caf50;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;justify-content:center}
+#app{width:100%;max-width:420px;height:100%;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
+header{background:var(--g);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:19px}
+header small{font-size:12px}
+main{flex:1;overflow-y:auto;padding:14px}
+h3{margin:0 0 10px}
+input,select,textarea{width:100%;padding:10px;margin-bottom:10px;border:1px solid var(--line);border-radius:4px;font:inherit;background:var(--card);color:var(--ink)}
+button{font:inherit;padding:10px 14px;border:0;border-radius:4px;background:var(--g);color:#fff;cursor:pointer}
+button.full{width:100%}
+button.gray{background:var(--mut)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:10px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mut{color:var(--mut);font-size:13px}
+nav{display:flex;border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;color:var(--ink);border-radius:0;padding:12px 4px;font-size:13px}
+nav button.on{color:var(--g);font-weight:bold;border-top:3px solid var(--g)}
+.steps{display:flex;gap:4px;margin:8px 0}
+.steps span{flex:1;height:6px;background:var(--line)}
+.steps span.on{background:var(--g)}
+.lang button{display:block;width:100%;margin-bottom:10px;padding:14px;font-size:17px}
+.star{background:none;color:var(--mut);font-size:26px;padding:2px 4px}
+.star.on{color:#f5a623}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.tabs button.on{background:var(--g);color:#fff}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ---- Text for 3 languages (Step 2: Select Preferred Language) ----
+var L={
+en:{cart:'My Cart',empty:'Your cart is empty. Go to Shop and add products.',view:'View cart',eta:'Arriving in about',min:'min',skip:'Skip',farm:'Farm',home:'Home',choose:'Choose your language',login:'Login',farmer:'Farmer',customer:'Customer',name:'Name',phone:'Phone number',logout:'Logout',addProd:'Add Product',prodName:'Product name',price:'Price (₹/kg)',stock:'Quantity (kg)',save:'Save Product',myProd:'My Products',search:'Search product',order:'Order',kg:'kg',selPay:'Select payment method',cod:'Cash on Delivery',upi:'UPI',net:'Net Banking',pay:'Pay & Confirm Order',ok:'Order confirmed!',track:'Track order',orders:'Orders',notif:'Alerts',noNotif:'No notifications yet',fb:'Feedback',rate:'Rating',cmt:'Your comments',submit:'Submit',thanks:'Thank you for your feedback!',s0:'Order placed',s1:'Packed',s2:'Out for delivery',s3:'Delivered',shop:'Shop',noOrd:'No orders yet',next:'Mark as',total:'Total',by:'Farmer',next2:'Next',need:'Please fill all details',upiId:'UPI ID',bank:'Select bank',gf:'Give feedback',recv:'Orders received'},
+ta:{cart:'என் கூடை',empty:'கூடை காலியாக உள்ளது. கடைக்குச் சென்று பொருட்களைச் சேர்க்கவும்.',view:'கூடையைப் பார்',eta:'சுமார் வர',min:'நிமிடம்',skip:'தவிர்',farm:'பண்ணை',home:'வீடு',choose:'மொழியைத் தேர்ந்தெடுக்கவும்',login:'உள்நுழை',farmer:'விவசாயி',customer:'வாடிக்கையாளர்',name:'பெயர்',phone:'தொலைபேசி எண்',logout:'வெளியேறு',addProd:'பொருள் சேர்',prodName:'பொருளின் பெயர்',price:'விலை (₹/கிலோ)',stock:'அளவு (கிலோ)',save:'பொருளைச் சேமி',myProd:'என் பொருட்கள்',search:'பொருளைத் தேடு',order:'ஆர்டர்',kg:'கிலோ',selPay:'பணம் செலுத்தும் முறை',cod:'டெலிவரியில் பணம்',upi:'UPI',net:'நெட் பேங்கிங்',pay:'செலுத்தி ஆர்டரை உறுதி செய்',ok:'ஆர்டர் உறுதியானது!',track:'ஆர்டரைக் கண்காணி',orders:'ஆர்டர்கள்',notif:'அறிவிப்பு',noNotif:'அறிவிப்புகள் இல்லை',fb:'கருத்து',rate:'மதிப்பீடு',cmt:'உங்கள் கருத்து',submit:'சமர்ப்பி',thanks:'உங்கள் கருத்துக்கு நன்றி!',s0:'ஆர்டர் செய்யப்பட்டது',s1:'பேக் செய்யப்பட்டது',s2:'டெலிவரிக்கு புறப்பட்டது',s3:'டெலிவரி ஆனது',shop:'கடை',noOrd:'ஆர்டர்கள் இல்லை',next:'மாற்று:',total:'மொத்தம்',by:'விவசாயி',next2:'அடுத்து',need:'அனைத்து விவரங்களையும் நிரப்பவும்',upiId:'UPI ஐடி',bank:'வங்கியைத் தேர்ந்தெடுக்கவும்',gf:'கருத்து தெரிவி',recv:'பெறப்பட்ட ஆர்டர்கள்'},
+hi:{cart:'मेरी टोकरी',empty:'टोकरी खाली है। दुकान में जाकर उत्पाद जोड़ें।',view:'टोकरी देखें',eta:'लगभग पहुँचने में',min:'मिनट',skip:'छोड़ें',farm:'खेत',home:'घर',choose:'अपनी भाषा चुनें',login:'लॉगिन',farmer:'किसान',customer:'ग्राहक',name:'नाम',phone:'फ़ोन नंबर',logout:'लॉगआउट',addProd:'उत्पाद जोड़ें',prodName:'उत्पाद का नाम',price:'कीमत (₹/किलो)',stock:'मात्रा (किलो)',save:'उत्पाद सेव करें',myProd:'मेरे उत्पाद',search:'उत्पाद खोजें',order:'ऑर्डर',kg:'किलो',selPay:'भुगतान का तरीका चुनें',cod:'कैश ऑन डिलीवरी',upi:'UPI',net:'नेट बैंकिंग',pay:'भुगतान करें और ऑर्डर पक्का करें',ok:'ऑर्डर पक्का हुआ!',track:'ऑर्डर ट्रैक करें',orders:'ऑर्डर',notif:'सूचनाएं',noNotif:'अभी कोई सूचना नहीं',fb:'फीडबैक',rate:'रेटिंग',cmt:'आपकी राय',submit:'भेजें',thanks:'आपकी राय के लिए धन्यवाद!',s0:'ऑर्डर दिया गया',s1:'पैक हो गया',s2:'डिलीवरी के लिए निकला',s3:'डिलीवर हो गया',shop:'दुकान',noOrd:'अभी कोई ऑर्डर नहीं',next:'बदलें:',total:'कुल',by:'किसान',next2:'आगे',need:'कृपया सभी जानकारी भरें',upiId:'UPI आईडी',bank:'बैंक चुनें',gf:'फीडबैक दें',recv:'मिले हुए ऑर्डर'}
+};
+// ---- "Database" (Step 5: Store Product Details) ----
+var DB={products:[
+{id:1,n:'Tomato',p:30,q:50,f:'Murugan'},{id:2,n:'Onion',p:28,q:80,f:'Selvi'},
+{id:3,n:'Banana',p:45,q:40,f:'Kannan'},{id:4,n:'Rice',p:52,q:200,f:'Palani'},{id:5,n:'Milk',p:55,q:30,f:'Meena'}],
+orders:[],notifs:[]};
+var S={lang:'en',role:'farmer',user:'',screen:'lang',sel:null,qty:1,pm:'cod',q:'',fbId:null,stars:0,cart:{},tid:null};
+function t(k){return L[S.lang][k]}
+function $(i){return document.getElementById(i)}
+function go(s){S.screen=s;render()}
+function logged(){return S.screen!='lang'&&S.screen!='login'}
+function setLang(l){S.lang=l;go('login')}
+function doLogin(){var n=$('nm').value.trim();if(!n||!$('ph').value.trim()){alert(t('need'));return}S.user=n;go(S.role=='farmer'?'upload':'shop')}
+function logout(){S.user='';go('lang')}
+// Farmer: upload product
+function addProduct(){var n=$('pn').value.trim(),p=+$('pp').value,q=+$('pq').value;if(!n||!p||!q){alert(t('need'));return}
+ DB.products.push({id:DB.products.length+1,n:n,p:p,q:q,f:S.user});render()}
+// Customer: order, pay
+function prodById(id){return DB.products.filter(function(x){return x.id==id})[0]}
+function cartCount(){var n=0;for(var k in S.cart)n+=S.cart[k];return n}
+function cartTotal(){var s=0;for(var k in S.cart)s+=prodById(k).p*S.cart[k];return s}
+function addC(id,d){var p=prodById(id),q=(S.cart[id]||0)+d;if(q<=0)delete S.cart[id];else if(q<=p.q)S.cart[id]=q;shopList()}
+function cartQty(id,d){addC(id,d);render()}
+function stepper(id,fn){return '<div class="row" style="gap:6px"><button onclick="'+fn+'('+id+',-1)">−</button><b>'+(S.cart[id]||0)+'</b><button onclick="'+fn+'('+id+',1)">+</button></div>'}
+function cartBar(){return cartCount()?'<button class="full" onclick="go(\'cart\')">🧺 '+t('view')+' ('+cartCount()+') · ₹'+cartTotal()+'</button>':''}
+function itemsTxt(o){return o.items.map(function(i){return i.n+' × '+i.qty+' '+t('kg')}).join(', ')}
+function cartLines(){var h=[];for(var k in S.cart){var p=prodById(k);h.push(p.n+' × '+S.cart[k]+' '+t('kg')+' = ₹'+p.p*S.cart[k])}return h.join('<br>')}
+// ---- Delivery simulation: progress (0-100) moves every second ----
+var TH=[0,20,40,100];
+function askFb(o){if(S.role=='customer'&&S.user==o.cust&&(S.screen=='track'||S.screen=='orders')){S.fbId=o.id;S.stars=0;S.screen='fb';return true}return false}
+function tick(){var r=false,ch=false;DB.orders.forEach(function(o){if(o.st<3){ch=true;o.pg=Math.min(100,o.pg+4);var s=o.pg>=100?3:o.pg>=40?2:o.pg>=20?1:0;if(s!=o.st){o.st=s;DB.notifs.unshift({oid:o.id,st:s});if(s==3&&askFb(o))r=true}}});if(r||(ch&&['orders','track','notif','forders'].indexOf(S.screen)>-1))render()}
+setInterval(tick,1000);
+function setPm(v){S.pm=v;render()}
+function confirmOrder(){var items=[];for(var k in S.cart){var p=prodById(k);items.push({n:p.n,f:p.f,qty:S.cart[k],price:p.p})}
+ var o={id:101+DB.orders.length,items:items,total:cartTotal(),pm:S.pm,cust:S.user,st:0,pg:0,fb:null};
+ DB.orders.unshift(o);DB.notifs.unshift({oid:o.id,st:0});S.cart={};S.tid=o.id;go('done')}
+// Farmer: update delivery status -> notification
+function nextStatus(i){var o=DB.orders[i];if(o.st<3){o.st++;o.pg=TH[o.st];DB.notifs.unshift({oid:o.id,st:o.st});render()}}
+function setStar(n){S.stars=n;render()}
+function sendFb(){var o=DB.orders.filter(function(x){return x.id==S.fbId})[0];o.fb={s:S.stars,c:$('fc').value};go('orders')}
+function steps(st){return '<div class="steps">'+[0,1,2,3].map(function(i){return '<span class="'+(i<=st?'on':'')+'"></span>'}).join('')+'</div>'}
+
+function body(){
+ var h='';
+ if(S.screen=='lang')
+  return '<h3>'+t('choose')+'</h3><div class="lang"><button onclick="setLang(\'en\')">English</button><button onclick="setLang(\'ta\')">தமிழ்</button><button onclick="setLang(\'hi\')">हिन्दी</button></div>';
+ if(S.screen=='login')
+  return '<h3>'+t('login')+'</h3><div class="tabs"><button class="'+(S.role=='farmer'?'on':'')+'" onclick="S.role=\'farmer\';render()">'+t('farmer')+'</button><button class="'+(S.role=='customer'?'on':'')+'" onclick="S.role=\'customer\';render()">'+t('customer')+'</button></div>'
+  +'<input id="nm" placeholder="'+t('name')+'"><input id="ph" placeholder="'+t('phone')+'" inputmode="tel"><button class="full" onclick="doLogin()">'+t('login')+'</button>';
+ if(S.screen=='upload'){
+  h='<h3>'+t('addProd')+'</h3><input id="pn" placeholder="'+t('prodName')+'"><input id="pp" placeholder="'+t('price')+'" inputmode="numeric"><input id="pq" placeholder="'+t('stock')+'" inputmode="numeric"><button class="full" onclick="addProduct()">'+t('save')+'</button><h3 style="margin-top:18px">'+t('myProd')+'</h3>';
+  DB.products.filter(function(p){return p.f==S.user}).forEach(function(p){h+='<div class="box row"><b>'+p.n+'</b><span>₹'+p.p+'/'+t('kg')+' · '+p.q+' '+t('kg')+'</span></div>'});
+  return h;}
+ if(S.screen=='forders'){
+  h='<h3>'+t('recv')+'</h3>';if(!DB.orders.length)return h+'<p class="mut">'+t('noOrd')+'</p>';
+  DB.orders.forEach(function(o,i){h+='<div class="box"><div class="row"><b>#'+o.id+'</b><span>₹'+o.total+'</span></div><div class="mut">'+itemsTxt(o)+'</div><div class="mut">'+o.cust+' · '+t('s'+o.st)+'</div>'+steps(o.st)+(o.st<3?'<button onclick="nextStatus('+i+')">'+t('next')+' '+t('s'+(o.st+1))+'</button>':'')+'</div>'});
+  return h;}
+ if(S.screen=='shop'){
+  h='<input id="sq" placeholder="'+t('search')+'" value="'+S.q+'" oninput="S.q=this.value;shopList()"><div id="sl">'+shopCards()+'</div><div id="cb" style="position:sticky;bottom:0">'+cartBar()+'</div>';return h;}
+ if(S.screen=='cart'){h='<h3>'+t('cart')+'</h3>';if(!cartCount())return h+'<p class="mut">'+t('empty')+'</p>';for(var k in S.cart){var p=prodById(k);h+='<div class="box row"><div><b>'+p.n+'</b><div class="mut">₹'+p.p+'/'+t('kg')+'</div></div>'+stepper(k,'cartQty')+'</div>'}
+  return h+'<div class="box"><b>'+t('total')+': ₹'+cartTotal()+'</b></div><button class="full" onclick="go(\'pay\')">'+t('next2')+'</button>';}
+ if(S.screen=='pay'){
+  h='<h3>'+t('selPay')+'</h3><div class="box">'+cartLines()+'<hr><b>'+t('total')+': ₹'+cartTotal()+'</b></div>';
+  [['cod','cod'],['upi','upi'],['net','net']].forEach(function(m){h+='<label class="box row" style="cursor:pointer"><span>'+t(m[1])+'</span><input type="radio" name="pm" style="width:auto;margin:0" '+(S.pm==m[0]?'checked':'')+' onchange="setPm(\''+m[0]+'\')"></label>'});
+  if(S.pm=='upi')h+='<input placeholder="'+t('upiId')+'">';
+  if(S.pm=='net')h+='<select><option>'+t('bank')+'</option><option>SBI</option><option>Indian Bank</option><option>HDFC</option></select>';
+  return h+'<button class="full" onclick="confirmOrder()">'+t('pay')+'</button>';}
+ if(S.screen=='done')
+  return '<div class="box" style="text-align:center;padding:30px"><div style="font-size:50px">✔</div><h3>'+t('ok')+'</h3><p class="mut">#'+DB.orders[0].id+'</p><button onclick="go(\'track\')">'+t('track')+'</button></div>';
+ if(S.screen=='orders'){
+  var mine=DB.orders.filter(function(o){return o.cust==S.user});h='<h3>'+t('orders')+'</h3>';if(!mine.length)return h+'<p class="mut">'+t('noOrd')+'</p>';
+  mine.forEach(function(o){h+='<div class="box"><div class="row"><b>#'+o.id+'</b><span>₹'+o.total+'</span></div><div class="mut">'+itemsTxt(o)+'</div><button style="margin:6px 0" onclick="S.tid='+o.id+';go(\'track\')">🚚 '+t('track')+'</button><div class="mut">'+t(o.pm)+' · '+t('s'+o.st)+'</div>'+steps(o.st)
+   +(o.st==3?(o.fb?'<div class="mut">'+t('rate')+': '+'★'.repeat(o.fb.s)+' '+o.fb.c+'</div>':'<button onclick="S.fbId='+o.id+';S.stars=0;go(\'fb\')">'+t('gf')+'</button>'):'')+'</div>'});
+  return h;}
+ if(S.screen=='track'){var o=DB.orders.filter(function(x){return x.id==S.tid})[0];if(!o)return '<p class="mut">'+t('noOrd')+'</p>';
+  h='<h3>'+t('track')+' #'+o.id+'</h3><div class="box"><div style="position:relative;height:64px"><div style="position:absolute;left:0;top:0;font-size:26px">🌾<div class="mut" style="font-size:11px">'+t('farm')+'</div></div><div style="position:absolute;right:0;top:0;font-size:26px;text-align:right">🏠<div class="mut" style="font-size:11px">'+t('home')+'</div></div><div style="position:absolute;left:12%;right:12%;top:18px;border-top:3px dashed var(--line)"></div><div style="position:absolute;left:'+(8+o.pg*0.7)+'%;top:2px;font-size:26px;transform:scaleX(-1)">🚚</div></div>'+steps(o.st);
+  [0,1,2,3].forEach(function(i){h+='<div>'+(i<=o.st?'✅':'⬜')+' '+t('s'+i)+'</div>'});
+  h+='<p>'+(o.st<3?'⏱ '+t('eta')+' '+Math.ceil((100-o.pg)/8)+' '+t('min'):'')+'</p><div class="mut">'+itemsTxt(o)+'</div></div>';
+  if(o.st==3&&!o.fb)h+='<button class="full" onclick="S.fbId='+o.id+';S.stars=0;go(\'fb\')">'+t('gf')+'</button>';
+  return h;}
+ if(S.screen=='notif'){
+  var ns=DB.notifs.filter(function(n){return DB.orders.filter(function(o){return o.id==n.oid&&o.cust==S.user}).length});
+  h='<h3>'+t('notif')+'</h3>';if(!ns.length)return h+'<p class="mut">'+t('noNotif')+'</p>';
+  ns.forEach(function(n){h+='<div class="box">🔔 #'+n.oid+': '+t('s'+n.st)+'</div>'});return h;}
+ if(S.screen=='fb'){
+  h='<h3>'+t('fb')+'</h3><p>'+t('rate')+'</p><div>';
+  for(var i=1;i<=5;i++)h+='<button class="star'+(i<=S.stars?' on':'')+'" onclick="setStar('+i+')">★</button>';
+  return h+'</div><br><textarea id="fc" rows="4" placeholder="'+t('cmt')+'"></textarea><button class="full" onclick="sendFb()">'+t('submit')+'</button><br><br><button class="full gray" onclick="go(\'orders\')">'+t('skip')+'</button>';}
+ return h;
+}
+function shopCards(){
+ var l=DB.products.filter(function(p){return p.n.toLowerCase().indexOf(S.q.toLowerCase())>-1}),h='';
+ l.forEach(function(p){h+='<div class="box row"><div><b>'+p.n+'</b><div class="mut">'+t('by')+': '+p.f+' · '+p.q+' '+t('kg')+'</div><div>₹'+p.p+'/'+t('kg')+'</div></div>'+stepper(p.id,'addC')+'</div>'});
+ return h;
+}
+function shopList(){if($('sl'))$('sl').innerHTML=shopCards();if($('cb'))$('cb').innerHTML=cartBar()}
+function nav(){
+ if(!logged()||S.screen=='fb')return '';
+ var items=S.role=='farmer'?[['upload',t('addProd')],['forders',t('orders')]]:[['shop',t('shop')],['cart',t('cart')+' ('+cartCount()+')'],['orders',t('orders')],['notif',t('notif')+' ('+DB.notifs.filter(function(n){return DB.orders.filter(function(o){return o.id==n.oid&&o.cust==S.user}).length}).length+')']];
+ return '<nav>'+items.map(function(i){return '<button class="'+(S.screen==i[0]?'on':'')+'" onclick="go(\''+i[0]+'\')">'+i[1]+'</button>'}).join('')+'<button onclick="logout()">'+t('logout')+'</button></nav>';
+}
+function render(){
+ $('app').innerHTML='<header><b>🌾 Farm 2 Home</b><small>'+(S.user?S.user+' ('+t(S.role)+')':'')+'</small></header><main>'+body()+'</main>'+nav();
+}
+render();
+</script>
+</body>
+</html>
